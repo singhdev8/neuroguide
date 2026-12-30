@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from collections import Counter
 from user_memory import save_feedback, get_user_history
 from database import get_session
+from safety import is_crisis, crisis_payload
 
 load_dotenv()
 router = APIRouter()
@@ -36,6 +37,11 @@ def feedback(data: dict):
 @router.post("/recommend")
 def get_recommendation(data: dict):
     texts = data.get("texts", [])
+
+    # Safety first: show support contacts instead of wellness techniques
+    if any(is_crisis(t) for t in texts):
+        return {"recommendations": [], "fallback": False, **crisis_payload()}
+
     all_inputs = []
 
     for t in texts:
@@ -61,6 +67,11 @@ def get_recommendation(data: dict):
 @router.post("/ai-fallback")
 async def ai_fallback(data: dict):
     query = data.get("query", "")
+
+    # Never send a crisis message to the language model or save it to the graph
+    if is_crisis(query):
+        return {"answer": "", "source": "safety", **crisis_payload()}
+
     api_key = os.getenv("GROQ_API_KEY")
 
     # Block non-wellness queries before calling Groq
@@ -97,7 +108,11 @@ Respond with exactly:
 SYMPTOM: Unrelated
 Sorry, I can only help with mental health and wellness related topics. Please describe how you are feeling emotionally or physically.
 
-If YES related to mental health:
+If the message suggests suicide, self-harm, an overdose, abuse or any immediate danger:
+Respond with exactly:
+SYMPTOM: Crisis
+
+If YES related to mental health and there is no such danger:
 First line MUST be: SYMPTOM: <one short keyword only e.g. Dizziness, Loneliness, Grief>
 The keyword must be a single word or two words max.
 Then suggest 2-3 practical evidence-based wellness techniques in this format:
@@ -135,6 +150,10 @@ Be concise and compassionate."""
                 clean_lines.append(stripped)
 
     text = "\n".join(clean_lines).strip()
+
+    # Second safety check: the model noticed a risk that the phrase check missed
+    if symptom_keyword.lower().startswith("crisis"):
+        return {"answer": "", "source": "safety", **crisis_payload()}
 
     # Don't save to graph if unrelated query
     if symptom_keyword == "Unrelated":

@@ -407,6 +407,13 @@
         }
 
         .send-btn:active { transform: scale(0.98); }
+        .safety-note { padding: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--text); text-align: center; }
+        .safety-note a, .crisis-line a { color: var(--text-bright); text-decoration: underline; }
+        .crisis-card { border-left-color: #ffb020; }
+        .crisis-message { font-size: 15px; line-height: 1.6; color: var(--text-bright); margin-bottom: 12px; }
+        .crisis-line { padding: 10px 0; border-top: 1px solid var(--blue-border); }
+        .crisis-line a { display: block; font-size: 15px; font-weight: 600; }
+        .crisis-line span { display: block; font-size: 13px; line-height: 1.5; color: var(--text); margin-top: 2px; }
         .fade-out { animation: fadeOut 0.25s forwards; }
         @keyframes fadeOut { to { opacity: 0; } }
     </style>
@@ -454,6 +461,7 @@
         <input id="input" placeholder="Describe how you're feeling..." onkeydown="if(event.key==='Enter') send()"/>
         <button class="send-btn" onclick="send()">Send →</button>
     </div>
+    <p class="safety-note">Not medical advice. In danger or thinking of hurting yourself? Call <a href="tel:112">112</a> or <a href="tel:14416">14416</a> in India, or <a href="https://findahelpline.com" target="_blank" rel="noopener">find a helpline</a> in your country.</p>
 
 </div>
 <script>
@@ -529,14 +537,45 @@
     div.innerHTML = `
         <div class="rec-card" style="border-left-color: var(--green);">
             <div class="rec-header">
-                <div class="rec-title">🌐 AI Suggestion</div>
-                <div class="rec-score" style="color:var(--blue)">web search</div>
+                <div class="rec-title">AI suggestion</div>
+                <div class="rec-score" style="color:var(--blue)">AI-generated</div>
             </div>
             <div class="rec-explanation" style="color: var(--text);">${parseMarkdown(text)}</div>
         </div>`;
     chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
     }
+    function addCrisisCard(data) {
+        const chat = document.getElementById("chat");
+        const div = document.createElement("div");
+        div.className = "message bot";
+        const card = document.createElement("div");
+        card.className = "rec-card crisis-card";
+        card.setAttribute("role", "alert");
+
+        const message = document.createElement("p");
+        message.className = "crisis-message";
+        message.textContent = data.message;
+        card.appendChild(message);
+
+        data.helplines.forEach(h => {
+            const row = document.createElement("div");
+            row.className = "crisis-line";
+            const link = document.createElement("a");
+            link.href = h.link;
+            if (h.link.startsWith("http")) { link.target = "_blank"; link.rel = "noopener"; }
+            link.textContent = `${h.name}: ${h.contact}`;
+            const note = document.createElement("span");
+            note.textContent = h.note;
+            row.append(link, note);
+            card.appendChild(row);
+        });
+
+        div.appendChild(card);
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
     function quickFill(text) {
         document.getElementById("input").value = text;
         document.getElementById("input").focus();
@@ -560,8 +599,10 @@
             const data = await res.json();
         removeTyping();
 
-        if (data.fallback) {
-            addMessage("Not found in knowledge graph. Searching for guidance...", "bot");
+        if (data.crisis) {
+            addCrisisCard(data);
+        } else if (data.fallback) {
+            addMessage("Not found in the knowledge graph. Asking an AI model...", "bot");
             showTyping();
             const fallbackRes = await fetch(`${API_BASE}/ai-fallback`, {
                 method: "POST",
@@ -570,7 +611,8 @@
             });
             const fallbackData = await fallbackRes.json();
             removeTyping();
-            addAIMessage(fallbackData.answer);
+            if (fallbackData.crisis) addCrisisCard(fallbackData);
+            else addAIMessage(fallbackData.answer);
         } else {
             data.recommendations.forEach((r, i) => {
                 setTimeout(() => addCard(r), i * 300);
