@@ -2,6 +2,8 @@
 
 A wellness recommender built on a knowledge graph. You write how you feel, and it suggests things to try, such as breathing exercises, journaling or a sleep routine.
 
+**[Try it in your browser](https://quiet-bubblegum-f0f176.netlify.app)**
+
 ![NeuroGuide suggesting techniques for anxiety](docs/screenshot.png)
 
 > This is a student project, not medical advice. If you are in danger, call your local emergency number. In India, call 112, or 14416 (Tele-MANAS) for free mental health support. For other countries, see [findahelpline.com](https://findahelpline.com).
@@ -24,6 +26,10 @@ A wellness recommender built on a knowledge graph. You write how you feel, and i
 For example, Anxiety links straight to Breathing Exercise (3 points) and also reaches it through Panic (2 points), so it scores 5.
 
 The starting graph in `data/kg_seed.cypher` has 62 nodes and 45 relationships.
+
+## When the server is offline
+
+The web page can also run without the server. It then follows the same graph paths and scoring in the browser, but matches keywords instead of using embeddings, and has no language model. A note on the page says so, and feedback stays in your browser.
 
 ## Running it
 
@@ -66,6 +72,8 @@ The tests need no database: run `python -m unittest` in `Backend/`.
 | `Backend/fallback.py` | Language model answers |
 | `Backend/user_memory.py` | Feedback storage |
 | `FrontendC/` | Chat page and analytics page. The API address is in `config.js`. |
+| `FrontendC/offline.js` | Browser version for when the server is offline |
+| `data/build_offline.py` | Updates the browser version after a change to the graph or the crisis check |
 
 ## What it can't do yet
 

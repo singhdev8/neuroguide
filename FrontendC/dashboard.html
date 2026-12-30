@@ -475,6 +475,7 @@
             padding: 18px;
         }
 
+        .offline-note { padding: 10px 14px; margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--text); border: 1px solid var(--blue-border); border-radius: 6px; }
         .fade-out { animation: fadeOut 0.25s forwards; }
         @keyframes fadeOut { to { opacity: 0; } }
     </style>
@@ -523,6 +524,8 @@
                 <div class="last-update" id="lastUpdate">not updated yet</div>
             </div>
         </div>
+
+        <div id="offlineNote" class="offline-note" hidden>The server is offline, so this is a simpler version running in your browser. It matches keywords, uses only the starting graph and has no AI answers.</div>
 
         <div class="stats">
             <div class="stat-card likes">
@@ -573,6 +576,8 @@
     </div>
 </div>
 
+<script src="offline-data.js"></script>
+<script src="offline.js"></script>
 <script src="config.js"></script>
 <script>
     let chart;
@@ -590,14 +595,8 @@
         requestAnimationFrame(step);
     }
 
-    async function get(path) {
-        const res = await fetch(API_BASE + path);
-        if (!res.ok) throw new Error(`${path} returned ${res.status}`);
-        return res.json();
-    }
-
     async function loadGraphStats() {
-        const { nodes, relationships } = await get("/graph-stats");
+        const { nodes, relationships } = await callApi("/graph-stats");
         const max = Math.max(nodes, relationships, 1);
         document.getElementById("statNodes").innerText = nodes;
         document.getElementById("statRels").innerText = relationships;
@@ -632,7 +631,7 @@
     }
 
     async function updateDashboard() {
-        const data = await get(`/analytics?user_id=${USER_ID}`);
+        const data = await callApi(`/analytics?user_id=${USER_ID}`);
         const total = data.total_liked + data.total_disliked;
         animateValue("likes", data.total_liked, 600);
         animateValue("dislikes", data.total_disliked, 600);
@@ -683,7 +682,7 @@
     }
 
     async function loadInsights() {
-        const { insights } = await get(`/insights?user_id=${USER_ID}`);
+        const { insights } = await callApi(`/insights?user_id=${USER_ID}`);
         document.getElementById("insightsList").replaceChildren(...insights.map((text, i) => {
             const div = document.createElement("div");
             div.className = "insight-item";

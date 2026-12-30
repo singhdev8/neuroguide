@@ -414,6 +414,7 @@
         .crisis-line { padding: 10px 0; border-top: 1px solid var(--blue-border); }
         .crisis-line a { display: block; font-size: 15px; font-weight: 600; }
         .crisis-line span { display: block; font-size: 13px; line-height: 1.5; color: var(--text); margin-top: 2px; }
+        .offline-note { padding: 10px 14px; margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--text); border: 1px solid var(--blue-border); border-radius: 6px; }
         .fade-out { animation: fadeOut 0.25s forwards; }
         @keyframes fadeOut { to { opacity: 0; } }
     </style>
@@ -431,6 +432,8 @@
         </div>
         <button class="dashboard-btn" onclick="goToDashboard()">Analytics →</button>
     </div>
+
+    <div id="offlineNote" class="offline-note" hidden>The server is offline, so this is a simpler version running in your browser. It matches keywords, uses only the starting graph and has no AI answers.</div>
 
     <div id="chat">
         <div id="emptyState" class="empty-state">
@@ -464,6 +467,8 @@
     <p class="safety-note">Not medical advice. In danger or thinking of hurting yourself? Call <a href="tel:112">112</a> or <a href="tel:14416">14416</a> in India, or <a href="https://findahelpline.com" target="_blank" rel="noopener">find a helpline</a> in your country.</p>
 
 </div>
+<script src="offline-data.js"></script>
+<script src="offline.js"></script>
 <script src="config.js"></script>
 <script>
     const MAX_SCORE = 6;
@@ -589,16 +594,6 @@
         document.getElementById("input").focus();
     }
 
-    async function post(path, body) {
-        const res = await fetch(API_BASE + path, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error(`${path} returned ${res.status}`);
-        return res.json();
-    }
-
     async function send() {
         const input = document.getElementById("input");
         const text = input.value.trim();
@@ -606,16 +601,25 @@
         document.getElementById("emptyState").style.display = "none";
         addMessage(text, "user");
         input.value = "";
+        // Checked here as well, so that these messages never leave the browser.
+        if (isCrisis(text)) {
+            addCrisisCard(OFFLINE_DATA.crisis);
+            return;
+        }
         showTyping();
         try {
-            const data = await post("/recommend", { texts: [text], user_id: USER_ID });
+            const data = await callApi("/recommend", { texts: [text], user_id: USER_ID });
             removeTyping();
             if (data.crisis) {
                 addCrisisCard(data);
+            } else if (data.noMatch) {
+                addMessage("I don't have a suggestion for that yet. I know about stress, anxiety, low mood, " +
+                    "tiredness, burnout, overthinking, anger, panic, focus and sleep. " +
+                    "If things feel heavy, the numbers below are there to call.", "bot");
             } else if (data.fallback) {
                 addMessage("Not found in the knowledge graph. Asking an AI model...", "bot");
                 showTyping();
-                const reply = await post("/ai-fallback", { query: data.query });
+                const reply = await callApi("/ai-fallback", { query: data.query });
                 removeTyping();
                 if (reply.crisis) addCrisisCard(reply);
                 else addAIMessage(reply.answer);
@@ -633,7 +637,7 @@
         const card = btn.closest('.rec-card');
         card.querySelectorAll('button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        await post("/feedback", { user_id: USER_ID, technique, liked }).catch(console.error);
+        await callApi("/feedback", { user_id: USER_ID, technique, liked }).catch(console.error);
     }
 
     function goToDashboard() {
