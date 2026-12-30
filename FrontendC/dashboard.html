@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NeuroGuide — Analytics</title>
+    <title>NeuroGuide Analytics</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -18,7 +18,7 @@
             --green-dim: rgba(0,201,122,0.1);
             --green-border: rgba(0,201,122,0.22);
             --text: #c8dde8;
-            --text-dim: #4a6678;
+            --text-dim: #8aa3b3;
             --text-bright: #e8f4ff;
         }
 
@@ -45,7 +45,7 @@
 
         .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
 
-        /* SIDEBAR */
+        /* Sidebar */
         .sidebar {
             width: 230px;
             min-height: 100vh;
@@ -206,7 +206,7 @@
             background: var(--blue-dim);
         }
 
-        /* MAIN */
+        /* Main */
         .main {
             flex: 1;
             padding: 28px 32px;
@@ -269,7 +269,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* STATS */
+        /* Stats */
         .stats {
             display: grid;
             grid-template-columns: repeat(3,1fr);
@@ -324,7 +324,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* GRID */
+        /* Grid */
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
@@ -332,7 +332,7 @@
             margin-bottom: 14px;
         }
 
-        /* CARD */
+        /* Card */
         .card {
             background: var(--black-2);
             border: 1px solid var(--blue-border);
@@ -428,7 +428,7 @@
             border: 1px solid var(--blue-border);
         }
 
-        /* INSIGHTS */
+        /* Insights */
         .insights-card { animation-delay: 0.3s; }
 
         .insight-item {
@@ -483,23 +483,19 @@
 
 <div class="app">
 
-    <!-- SIDEBAR -->
+    <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-header">
             <div class="logo-row">
                 <div class="logo-dot"></div>
                 <h2>NeuroGuide</h2>
             </div>
-            <div class="sidebar-sub">knowledge graph ai · v2.0</div>
+            <div class="sidebar-sub">feedback and graph statistics</div>
         </div>
 
         <div class="nav">
             <div class="nav-section">navigation</div>
             <div class="nav-item active"><span class="nav-icon">◈</span> Analytics</div>
-            
-            <div class="nav-section">system</div>
-            <div class="nav-item"><span class="nav-icon">⬡</span> Knowledge Graph</div>
-            
         </div>
 
         <div class="graph-stats">
@@ -514,35 +510,35 @@
         <button class="back-btn" onclick="goToChat()">← Back to chat</button>
     </div>
 
-    <!-- MAIN -->
+    <!-- Main -->
     <div class="main">
 
         <div class="header">
             <div>
-                <h1>System Analytics</h1>
-                <p>real-time behavioral intelligence · neuroguide engine</p>
+                <h1>Analytics</h1>
+                <p>What you marked helpful, and the size of the graph.</p>
             </div>
             <div class="header-right">
                 <div class="refresh-tag"><span class="spin">⟳</span> auto-refresh 10s</div>
-                <div class="last-update" id="lastUpdate">last update: —</div>
+                <div class="last-update" id="lastUpdate">not updated yet</div>
             </div>
         </div>
 
         <div class="stats">
             <div class="stat-card likes">
-                <div class="stat-label">TOTAL LIKES</div>
+                <div class="stat-label">HELPFUL</div>
                 <div class="stat-value" id="likes">0</div>
-                <div class="stat-sub">positive engagements</div>
+                <div class="stat-sub">marked helpful</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">TOTAL DISLIKES</div>
+                <div class="stat-label">NOT HELPFUL</div>
                 <div class="stat-value" id="dislikes">0</div>
-                <div class="stat-sub">negative engagements</div>
+                <div class="stat-sub">marked "not for me"</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">ENGAGEMENT SCORE</div>
+                <div class="stat-label">DIFFERENCE</div>
                 <div class="stat-value" id="engagement">0</div>
-                <div class="stat-sub">net preference delta</div>
+                <div class="stat-sub">helpful minus not helpful</div>
             </div>
         </div>
 
@@ -553,34 +549,32 @@
                     <canvas id="chart"></canvas>
                     <div class="chart-center">
                         <span class="chart-pct" id="likeRatio">—</span>
-                        <span class="chart-sub">positive</span>
+                        <span class="chart-sub">helpful</span>
                     </div>
                 </div>
             </div>
 
             <div class="card">
-                <div class="card-title">TOP PREFERRED</div>
+                <div class="card-title">MARKED HELPFUL</div>
                 <ul id="likedList"><div class="empty-list">no data yet</div></ul>
             </div>
 
             <div class="card">
-                <div class="card-title">LOW PREFERENCE</div>
+                <div class="card-title">MARKED NOT HELPFUL</div>
                 <ul id="dislikedList"><div class="empty-list">no data yet</div></ul>
             </div>
         </div>
 
         <div class="card insights-card">
-            <div class="card-title">AI BEHAVIORAL INSIGHTS</div>
-            <div id="insightsList"><div class="empty-list">loading insights...</div></div>
+            <div class="card-title">FEEDBACK SUMMARY</div>
+            <div id="insightsList"><div class="empty-list">loading...</div></div>
         </div>
 
     </div>
 </div>
 
+<script src="config.js"></script>
 <script>
-    // 🔧 UPDATE THIS after Railway deploy — paste your Railway URL here
-    const API_BASE = "https://neuroguide-production.up.railway.app";
-
     let chart;
 
     function animateValue(id, end, duration) {
@@ -595,118 +589,108 @@
         }
         requestAnimationFrame(step);
     }
+
+    async function get(path) {
+        const res = await fetch(API_BASE + path);
+        if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+        return res.json();
+    }
+
     async function loadGraphStats() {
-    try {
-        const res = await fetch(`${API_BASE}/graph-stats`);
-        const data = await res.json();
-        
-        document.getElementById("statNodes").innerText = data.nodes;
-        document.getElementById("statRels").innerText = data.relationships;
-        
-        // Bar widths relative to each other
-        const max = Math.max(data.nodes, data.relationships);
-        document.getElementById("barNodes").style.width = ((data.nodes / max) * 100) + "%";
-        document.getElementById("barRels").style.width = ((data.relationships / max) * 100) + "%";
-    } catch(e) { console.error(e); }
+        const { nodes, relationships } = await get("/graph-stats");
+        const max = Math.max(nodes, relationships, 1);
+        document.getElementById("statNodes").innerText = nodes;
+        document.getElementById("statRels").innerText = relationships;
+        document.getElementById("barNodes").style.width = `${(nodes / max) * 100}%`;
+        document.getElementById("barRels").style.width = `${(relationships / max) * 100}%`;
+    }
+
+    function emptyNote(text) {
+        const div = document.createElement("div");
+        div.className = "empty-list";
+        div.textContent = text;
+        return div;
+    }
+
+    function span(className, text) {
+        const el = document.createElement("span");
+        el.className = className;
+        el.textContent = text;
+        return el;
+    }
+
+    function fillList(id, items) {
+        const list = document.getElementById(id);
+        list.replaceChildren(...items.map(({ technique, count }, i) => {
+            const li = document.createElement("li");
+            li.className = "tech-item";
+            li.style.animationDelay = `${i * 0.07}s`;
+            li.append(span("tech-name", technique), span("tech-count", `×${count}`));
+            return li;
+        }));
+        if (!items.length) list.append(emptyNote("no data yet"));
     }
 
     async function updateDashboard() {
-        try {
-            const res = await fetch(`${API_BASE}/analytics`);
-            const data = await res.json();
+        const data = await get(`/analytics?user_id=${USER_ID}`);
+        const total = data.total_liked + data.total_disliked;
+        animateValue("likes", data.total_liked, 600);
+        animateValue("dislikes", data.total_disliked, 600);
+        animateValue("engagement", data.total_liked - data.total_disliked, 600);
+        document.getElementById("likeRatio").innerText =
+            total ? `${Math.round((data.total_liked / total) * 100)}%` : "—";
+        fillList("likedList", data.liked);
+        fillList("dislikedList", data.disliked);
+        drawChart([data.total_liked, data.total_disliked]);
+        document.getElementById("lastUpdate").innerText =
+            `last update: ${new Date().toLocaleTimeString()}`;
+    }
 
-            animateValue("likes", data.total_liked, 600);
-            animateValue("dislikes", data.total_disliked, 600);
-            animateValue("engagement", data.total_liked - data.total_disliked, 600);
-
-            const total = data.total_liked + data.total_disliked;
-            const pct = total > 0 ? Math.round((data.total_liked / total) * 100) : 0;
-            document.getElementById("likeRatio").innerText = pct + "%";
-
-            const likedList = document.getElementById("likedList");
-            const dislikedList = document.getElementById("dislikedList");
-            likedList.innerHTML = "";
-            dislikedList.innerHTML = "";
-
-            if (!data.liked.length) likedList.innerHTML = '<div class="empty-list">no data yet</div>';
-            data.liked.forEach((item, i) => {
-                const li = document.createElement("li");
-                li.className = "tech-item";
-                li.style.animationDelay = `${i * 0.07}s`;
-                li.innerHTML = `<span class="tech-name">${item.technique}</span><span class="tech-count">×${item.count}</span>`;
-                likedList.appendChild(li);
-            });
-
-            if (!data.disliked.length) dislikedList.innerHTML = '<div class="empty-list">no data yet</div>';
-            data.disliked.forEach((item, i) => {
-                const li = document.createElement("li");
-                li.className = "tech-item";
-                li.style.animationDelay = `${i * 0.07}s`;
-                li.innerHTML = `<span class="tech-name">${item.technique}</span><span class="tech-count">×${item.count}</span>`;
-                dislikedList.appendChild(li);
-            });
-
-            if (!chart) {
-                chart = new Chart(document.getElementById("chart"), {
-                    type: "doughnut",
-                    data: {
-                        labels: ["Liked", "Disliked"],
-                        datasets: [{
-                            data: [data.total_liked, data.total_disliked],
-                            backgroundColor: ["rgba(0,201,122,0.6)", "rgba(26,140,255,0.3)"],
-                            borderColor: ["rgba(0,201,122,0.8)", "rgba(26,140,255,0.5)"],
-                            borderWidth: 1
-                        }]
-                    },
-                    options: {
-                        cutout: "72%",
-                        animation: { duration: 700 },
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                backgroundColor: "rgba(10,16,24,0.95)",
-                                borderColor: "rgba(26,140,255,0.2)",
-                                borderWidth: 1,
-                                titleFont: { family: "'JetBrains Mono', monospace", size: 10 },
-                                bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
-                                titleColor: "#1a8cff",
-                                bodyColor: "#c8dde8"
-                            }
-                        }
+    function drawChart(values) {
+        if (chart) {
+            chart.data.datasets[0].data = values;
+            chart.update();
+            return;
+        }
+        chart = new Chart(document.getElementById("chart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Helpful", "Not helpful"],
+                datasets: [{
+                    data: values,
+                    backgroundColor: ["rgba(0,201,122,0.6)", "rgba(26,140,255,0.3)"],
+                    borderColor: ["rgba(0,201,122,0.8)", "rgba(26,140,255,0.5)"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                cutout: "72%",
+                animation: { duration: 700 },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "rgba(10,16,24,0.95)",
+                        borderColor: "rgba(26,140,255,0.2)",
+                        borderWidth: 1,
+                        titleFont: { family: "'JetBrains Mono', monospace", size: 10 },
+                        bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+                        titleColor: "#1a8cff",
+                        bodyColor: "#c8dde8"
                     }
-                });
-            } else {
-                chart.data.datasets[0].data = [data.total_liked, data.total_disliked];
-                chart.update();
+                }
             }
-
-            const now = new Date();
-            document.getElementById("lastUpdate").innerText =
-                `last update: ${now.toLocaleTimeString()}`;
-
-        } catch (e) { console.error(e); }
+        });
     }
 
     async function loadInsights() {
-        try {
-            const res = await fetch(`${API_BASE}/insights`);
-            const data = await res.json();
-            const container = document.getElementById("insightsList");
-            container.innerHTML = "";
-            if (!data.insights?.length) {
-                container.innerHTML = '<div class="empty-list">no insights available yet</div>';
-                return;
-            }
-            data.insights.forEach((text, i) => {
-                const div = document.createElement("div");
-                div.className = "insight-item";
-                div.style.animationDelay = `${i * 0.08}s`;
-                div.innerHTML = `
-                    <span class="insight-num">[${String(i+1).padStart(2,'0')}]</span>
-                    <span class="insight-text">${text}</span>`;
-                container.appendChild(div);
-            });
-        } catch (e) { console.error(e); }
+        const { insights } = await get(`/insights?user_id=${USER_ID}`);
+        document.getElementById("insightsList").replaceChildren(...insights.map((text, i) => {
+            const div = document.createElement("div");
+            div.className = "insight-item";
+            div.style.animationDelay = `${i * 0.08}s`;
+            div.append(span("insight-num", `[${String(i + 1).padStart(2, "0")}]`), span("insight-text", text));
+            return div;
+        }));
     }
 
     function goToChat() {
@@ -714,10 +698,12 @@
         setTimeout(() => { window.location.href = "index.html"; }, 250);
     }
 
-    setInterval(() => { updateDashboard(); loadInsights(); loadGraphStats(); }, 10000);
-    updateDashboard();
-    loadInsights();
-    loadGraphStats();
+    function refresh() {
+        for (const load of [updateDashboard, loadInsights, loadGraphStats]) load().catch(console.error);
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
 </script>
 </body>
 </html>

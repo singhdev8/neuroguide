@@ -1,4 +1,4 @@
-// ================= EMOTIONS =================
+// EMOTIONS
 CREATE (anxiety:Emotion {name: "Anxiety"})
 CREATE (stress:Emotion {name: "Stress"})
 CREATE (depression:Emotion {name: "Depression"})
@@ -10,7 +10,7 @@ CREATE (anger:Emotion {name: "Anger"})
 CREATE (fear:Emotion {name: "Fear"})
 CREATE (lowSelfEsteem:Emotion {name: "Low Self-Esteem"})
 
-// ================= SYMPTOMS =================
+// SYMPTOMS
 CREATE (insomnia:Symptom {name: "Insomnia"})
 CREATE (lowFocus:Symptom {name: "Low Focus"})
 CREATE (lowEnergy:Symptom {name: "Low Energy"})
@@ -24,7 +24,7 @@ CREATE (lackMotivation:Symptom {name: "Lack of Motivation"})
 CREATE (panic:Symptom {name: "Panic"})
 CREATE (muscleTension:Symptom {name: "Muscle Tension"})
 
-// ================= BEHAVIOURS =================
+// BEHAVIOURS
 CREATE (procrastination:Behavior {name: "Procrastination"})
 CREATE (socialWithdrawal:Behavior {name: "Social Withdrawal"})
 CREATE (doomscrolling:Behavior {name: "Doomscrolling"})
@@ -32,7 +32,7 @@ CREATE (overworking:Behavior {name: "Overworking"})
 CREATE (avoidance:Behavior {name: "Avoidance"})
 CREATE (overthinkingBehavior:Behavior {name: "Overthinking Behavior"})
 
-// ================= TECHNIQUES =================
+// TECHNIQUES
 CREATE (meditation:Technique {name: "Meditation"})
 CREATE (breathing:Technique {name: "Breathing Exercise"})
 CREATE (journaling:Technique {name: "Journaling"})
@@ -54,7 +54,7 @@ CREATE (exposure:Technique {name: "Exposure Therapy"})
 CREATE (timeManagement:Technique {name: "Time Management"})
 CREATE (goalSetting:Technique {name: "Goal Setting"})
 
-// ================= BENEFITS =================
+// BENEFITS
 CREATE (calmMind:Benefit {name: "Calm Mind"})
 CREATE (betterSleep:Benefit {name: "Better Sleep"})
 CREATE (focusImprove:Benefit {name: "Improved Focus"})
@@ -66,13 +66,13 @@ CREATE (clarity:Benefit {name: "Mental Clarity"})
 CREATE (resilience:Benefit {name: "Resilience"})
 CREATE (motivation:Benefit {name: "Motivation"})
 
-// ================= LIFESTYLE =================
+// LIFESTYLE
 CREATE (healthyRoutine:Lifestyle {name: "Healthy Routine"})
 CREATE (socialConnection:Lifestyle {name: "Social Connection"})
 CREATE (workLifeBalance:Lifestyle {name: "Work-Life Balance"})
 CREATE (selfCare:Lifestyle {name: "Self Care"})
 
-// ================= RELATIONS =================
+// RELATIONS
 
 // Emotion → Symptom
 CREATE (anxiety)-[:CAUSES]->(panic)
@@ -132,4 +132,3 @@ CREATE (calmMind)-[:SUPPORTS]->(selfCare)
 CREATE (betterSleep)-[:SUPPORTS]->(healthyRoutine)
 CREATE (focusImprove)-[:SUPPORTS]->(workLifeBalance)
 CREATE (emotionalBalance)-[:SUPPORTS]->(socialConnection)
-CREATE (r:Symptom {name: "Restlessness"})

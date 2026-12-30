@@ -1,31 +1,30 @@
+import logging
 from collections import defaultdict
+
+from pymongo.errors import PyMongoError
+
 from kg_engine import get_techniques
 from user_memory import get_user_history
 
-def recommend(inputs, user_id="user1"):
+log = logging.getLogger(__name__)
+
+
+def recommend(inputs, user_id):
+    """Rank techniques by graph score plus average past feedback (-1 to +1)."""
+    try:
+        history = get_user_history(user_id)
+    except PyMongoError:
+        # Suggestions still work without past feedback.
+        log.exception("Could not read feedback")
+        history = []
+
+    votes = defaultdict(list)
+    for entry in history:
+        votes[entry["technique"]].append(1 if entry["liked"] else -1)
+
     techniques = get_techniques(inputs)
-    history = get_user_history(user_id)
-
-    preference = defaultdict(int)
-    count = defaultdict(int)
-
-    for h in history:
-        technique = h["technique"]
-        count[technique] += 1
-
-        if h["liked"]:
-            preference[technique] += 1
-        else:
-            preference[technique] -= 1
-
-    # Normalize score
-    for t in techniques:
-        tech = t["name"]
-
-        if count[tech] > 0:
-            # average preference
-            t["score"] += preference[tech] / count[tech]
-
-    ranked = sorted(techniques, key=lambda x: x["score"], reverse=True)
-
-    return ranked
+    for technique in techniques:
+        past = votes.get(technique["name"])
+        if past:
+            technique["score"] += sum(past) / len(past)
+    return sorted(techniques, key=lambda t: t["score"], reverse=True)
