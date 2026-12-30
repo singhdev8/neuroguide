@@ -82,7 +82,3 @@ The tests need no database: run `python -m unittest` in `Backend/`.
 - Nobody reviews the techniques that the language model adds. They are marked `added_by` in the graph, so they can be found and checked.
 - There are no accounts. Feedback is tied to a random id in your browser, so it doesn't follow you to another device.
 - The crisis check looks for phrases in English and some Hindi. It will miss some messages, and no clinician has reviewed it.
-
----
-
-Devkaran Singh Sarkaria, Punjab Engineering College, Chandigarh
