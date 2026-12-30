@@ -10,7 +10,8 @@ from models import reload_concepts
 from safety import crisis_payload
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "llama-3.3-70b-versatile"
+# Groq retires models from time to time. Set GROQ_MODEL to change it without editing code.
+MODEL = os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b"
 
 OFF_TOPIC_REPLY = ("I can only help with mental health and wellness topics. "
                    "Please describe how you are feeling emotionally or physically.")
@@ -55,20 +56,26 @@ def ask_model(query):
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": query},
             ],
-            "max_tokens": 500,
+            "max_completion_tokens": 1500,
+            "reasoning_effort": "low",
+            "include_reasoning": False,
         },
         timeout=30.0,
     )
     response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"]
+    reply = response.json()["choices"][0]["message"]["content"]
+    if not reply:
+        raise ValueError("The language model returned an empty reply")
+    return reply
 
 
 def parse_reply(reply):
     """Split a reply into its symptom keyword (or None) and the text to show."""
     symptom, lines = None, []
     for line in filter(None, map(str.strip, reply.splitlines())):
-        if line.startswith("SYMPTOM:"):
-            symptom = capwords(line.removeprefix("SYMPTOM:")) or None
+        label = line.replace("*", "")
+        if label.startswith("SYMPTOM:"):
+            symptom = capwords(label.removeprefix("SYMPTOM:")) or None
         else:
             lines.append(line)
     return symptom, "\n".join(lines)
@@ -78,7 +85,7 @@ def technique_names(text):
     """Names from numbered lines such as "1. **Box Breathing**: breathe in...\""""
     names = []
     for line in text.splitlines():
-        match = re.match(r"\d+[.)]\s*([^:]+):", line)
+        match = re.match(r"\d+[.)]\s*(.+?)(?::| [–—-] )", line)
         if not match:
             continue
         name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", match[1].strip("* "))

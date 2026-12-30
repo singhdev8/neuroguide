@@ -19,7 +19,7 @@ A wellness recommender built on a knowledge graph. You write how you feel, and i
    | Emotion → symptom → behaviour → technique | 1 |
 
 4. Past "Helpful" and "Not for me" clicks move a technique up or down by at most one point.
-5. If nothing matches, Llama 3.3 70B answers. Its techniques are saved to the graph, along with your phrase, so the graph can answer next time.
+5. If nothing matches, a language model (GPT-OSS 120B on Groq) answers. Its techniques are saved to the graph, along with your phrase, so the graph can answer next time.
 
 For example, Anxiety links straight to Breathing Exercise (3 points) and also reaches it through Panic (2 points), so it scores 5.
 

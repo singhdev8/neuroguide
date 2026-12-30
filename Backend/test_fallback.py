@@ -22,6 +22,18 @@ class Fallback(unittest.TestCase):
         self.assertEqual(fallback.technique_names(text),
                          ["Memory Journaling", "Box Breathing", "Child's Pose"])
 
+    def test_accepts_bold_labels_and_dashes(self):
+        symptom, text = fallback.parse_reply("**SYMPTOM:** Panic\n1. **Self-Compassion** – be kind.")
+        self.assertEqual(symptom, "Panic")
+        self.assertEqual(fallback.technique_names(text), ["Self-compassion"])
+
+    def test_empty_reply_is_an_error(self):
+        response = MagicMock()
+        response.json.return_value = {"choices": [{"message": {"content": ""}}]}
+        with patch.object(fallback.httpx, "post", return_value=response):
+            with self.assertRaises(ValueError):
+                fallback.ask_model("I feel odd")
+
     def test_saves_new_techniques(self):
         with patch.object(fallback, "ask_model", return_value=REPLY), \
              patch.object(fallback, "save_techniques") as save, \
